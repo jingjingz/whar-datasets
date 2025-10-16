@@ -13,7 +13,28 @@ def cache_samples(
 ) -> None:
     # delete windowing directory if it exists
     if samples_dir.exists():
-        shutil.rmtree(samples_dir)
+        # Be resilient to concurrent deletions or partial caches
+        try:
+            shutil.rmtree(samples_dir, ignore_errors=True)
+        except Exception:
+            # As a fallback, attempt best-effort cleanup per entry
+            try:
+                for p in samples_dir.glob("**/*"):
+                    try:
+                        if p.is_file() or p.is_symlink():
+                            p.unlink(missing_ok=True)  # py3.8+: emulate with try/except if needed
+                    except Exception:
+                        pass
+                # Remove empty directories bottom-up
+                for p in sorted((x for x in samples_dir.glob("**/*") if x.is_dir()), key=lambda x: len(str(x)), reverse=True):
+                    try:
+                        p.rmdir()
+                    except Exception:
+                        pass
+                samples_dir.rmdir()
+            except Exception:
+                # Last resort: leave as-is; subsequent mkdir will reuse/overwrite
+                pass
 
     # create samples directory if it does not exist
     samples_dir.mkdir(parents=True, exist_ok=True)

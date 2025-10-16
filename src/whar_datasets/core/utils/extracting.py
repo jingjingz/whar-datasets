@@ -8,10 +8,15 @@ def extract_dir(inner_file_path: Path, inner_extract_dir: Path) -> None:
     # extract inner file
     if tarfile.is_tarfile(inner_file_path):
         with tarfile.open(inner_file_path) as tar:
+            # If a file exists at the intended directory path, redirect to a safe sibling
+            if inner_extract_dir.exists() and inner_extract_dir.is_file():
+                inner_extract_dir = inner_extract_dir.parent / f"{inner_extract_dir.name}_extracted"
             inner_extract_dir.mkdir(parents=True, exist_ok=True)
             tar.extractall(inner_extract_dir)
     elif zipfile.is_zipfile(inner_file_path):
         with zipfile.ZipFile(inner_file_path) as zip:
+            if inner_extract_dir.exists() and inner_extract_dir.is_file():
+                inner_extract_dir = inner_extract_dir.parent / f"{inner_extract_dir.name}_extracted"
             inner_extract_dir.mkdir(parents=True, exist_ok=True)
             zip.extractall(inner_extract_dir)
     else:
@@ -23,5 +28,7 @@ def extract_dir(inner_file_path: Path, inner_extract_dir: Path) -> None:
             nested_path = Path(root) / file
             if tarfile.is_tarfile(nested_path) or zipfile.is_zipfile(nested_path):
                 nested_extract_dir = nested_path.with_suffix("")  # remove extension
+                if nested_extract_dir.exists() and nested_extract_dir.is_file():
+                    nested_extract_dir = nested_extract_dir.parent / f"{nested_extract_dir.name}_extracted"
                 extract_dir(nested_path, nested_extract_dir)
                 nested_path.unlink()  # cleanup after extraction

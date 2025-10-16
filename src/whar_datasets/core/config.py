@@ -1,5 +1,9 @@
 from enum import Enum
-from typing import Callable, List, Tuple, TypeAlias, Dict, Optional
+from typing import Callable, List, Tuple, Dict, Optional
+try:
+    from typing import TypeAlias  # type: ignore
+except Exception:
+    from typing_extensions import TypeAlias  # type: ignore
 from pydantic import BaseModel, field_serializer
 import pandas as pd
 

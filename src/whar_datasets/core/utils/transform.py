@@ -6,16 +6,15 @@ from whar_datasets.core.features.wavelet_transform import signal_to_dwt_grid
 
 def get_transform(cfg: WHARConfig) -> Callable[[np.ndarray], List[np.ndarray]]:
     transform: Callable[[np.ndarray], List[np.ndarray]]
-    match cfg.transform:
-        case TransformType.DWT:
+    if cfg.transform == TransformType.DWT:
 
-            def transform_dwt(x: np.ndarray):
-                grid, lengths = signal_to_dwt_grid(x)
-                return [grid, np.array(lengths)]
+        def transform_dwt(x: np.ndarray):
+            grid, lengths = signal_to_dwt_grid(x)
+            return [grid, np.array(lengths)]
 
-            transform = transform_dwt
-        case TransformType.STFT:
-            transform = lambda x: []  # noqa: E731
-        case _:
-            transform = lambda x: []  # noqa: E731
+        transform = transform_dwt
+    elif cfg.transform == TransformType.STFT:
+        transform = lambda x: []  # noqa: E731
+    else:
+        transform = lambda x: []  # noqa: E731
     return transform

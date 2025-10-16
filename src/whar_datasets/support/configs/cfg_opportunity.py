@@ -347,23 +347,22 @@ def parse_opportunity(
     df["timestamp"] = pd.to_datetime(df["timestamp"], unit="ns")
 
     # map activity_id to activity_name
-    match activity_id_col:
-        case "Locomotion":
-            df["activity_name"] = df["activity_id"].map(LOCOMOTION_MAP)
-        case "HL_Activity":
-            df["activity_name"] = df["activity_id"].map(HL_ACTIVITY_MAP)
-        case "LL_Left_Arm":
-            df["activity_name"] = df["activity_id"].map(LL_LEFT_ARM_MAP)
-        case "LL_Left_Arm_Object":
-            df["activity_name"] = df["activity_id"].map(LL_LEFT_ARM_OBJECT_MAP)
-        case "LL_Right_Arm":
-            df["activity_name"] = df["activity_id"].map(LL_RIGHT_ARM_MAP)
-        case "LL_Right_Arm_Object":
-            df["activity_name"] = df["activity_id"].map(LL_RIGHT_ARM_OBJECT_MAP)
-        case "ML_Both_Arms":
-            df["activity_name"] = df["activity_id"].map(ML_BOTH_ARMS_MAP)
-        case _:
-            raise ValueError(f"Unknown activity_id_col: {activity_id_col}")
+    if activity_id_col == "Locomotion":
+        df["activity_name"] = df["activity_id"].map(LOCOMOTION_MAP)
+    elif activity_id_col == "HL_Activity":
+        df["activity_name"] = df["activity_id"].map(HL_ACTIVITY_MAP)
+    elif activity_id_col == "LL_Left_Arm":
+        df["activity_name"] = df["activity_id"].map(LL_LEFT_ARM_MAP)
+    elif activity_id_col == "LL_Left_Arm_Object":
+        df["activity_name"] = df["activity_id"].map(LL_LEFT_ARM_OBJECT_MAP)
+    elif activity_id_col == "LL_Right_Arm":
+        df["activity_name"] = df["activity_id"].map(LL_RIGHT_ARM_MAP)
+    elif activity_id_col == "LL_Right_Arm_Object":
+        df["activity_name"] = df["activity_id"].map(LL_RIGHT_ARM_OBJECT_MAP)
+    elif activity_id_col == "ML_Both_Arms":
+        df["activity_name"] = df["activity_id"].map(ML_BOTH_ARMS_MAP)
+    else:
+        raise ValueError(f"Unknown activity_id_col: {activity_id_col}")
 
     # factorize
     df["activity_id"] = df["activity_id"].factorize()[0]

@@ -1,5 +1,5 @@
 import random
-from typing import Generator, List, Tuple
+from typing import Generator, List, Tuple, Optional
 import numpy as np
 import tensorflow as tf
 
@@ -14,7 +14,7 @@ class TensorflowAdapter:
     def __init__(
         self,
         cfg: WHARConfig,
-        force_recompute: bool | List[bool] | None = False,
+    force_recompute: Optional[bool] | List[bool] | None = False,
     ) -> None:
         self.cfg: WHARConfig = cfg
 
@@ -31,8 +31,8 @@ class TensorflowAdapter:
     def get_datasets(
         self,
         batch_size: int,
-        scv_group_index: int | None = None,
-        force_recompute: bool | List[bool] | None = False,
+    scv_group_index: Optional[int] = None,
+    force_recompute: Optional[bool] | List[bool] | None = False,
     ) -> Tuple[tf.data.Dataset, tf.data.Dataset, tf.data.Dataset]:
         # Compute splits
         self.train_indices, self.val_indices, self.test_indices = (

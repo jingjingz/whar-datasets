@@ -1,4 +1,4 @@
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 from matplotlib import pyplot as plt
 import numpy as np
 import pywt  # type: ignore
@@ -27,7 +27,7 @@ def signal_to_dwt_grid(
     signal: np.ndarray,
     wavelet: str = "db4",
     mode: str = "periodization",
-    level: int | None = None,
+    level: Optional[int] = None,
 ) -> Tuple[np.ndarray, List[List[int]]]:
     # (time_steps, sensor_channels)
 

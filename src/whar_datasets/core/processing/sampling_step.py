@@ -17,6 +17,7 @@ from whar_datasets.core.utils.preparation import (
     prepare_windows_para,
     prepare_windows_seq,
 )
+from whar_datasets.core.config import NormType
 
 base_type: TypeAlias = Dict[str, pd.DataFrame]
 result_type: TypeAlias = Dict[str, List[np.ndarray]]
@@ -53,6 +54,13 @@ class SamplingStep(ProcessingStep):
         self.relevant_values = [str(i) for i in self.indices]
 
     def get_base(self) -> base_type:
+        # Only load windows when needed downstream (e.g., global normalization)
+        if self.cfg.normalization in {
+            NormType.MIN_MAX_PER_SAMPLE,
+            NormType.STD_PER_SAMPLE,
+            NormType.ROBUST_SCALE_PER_SAMPLE,
+        }:
+            return {}
         windows = load_windows(self.window_metadata, self.windows_dir)
         return windows
 
@@ -60,13 +68,21 @@ class SamplingStep(ProcessingStep):
         return True
 
     def compute_results(self, base: base_type) -> result_type:
-        windows = base
-
-        logger.info("Computing samples")
-
-        norm_params = get_norm_params(
-            self.cfg, self.indices, self.window_metadata, windows
-        )
+        # Only load all windows when global normalization requires it; otherwise
+        # avoid loading every parquet into memory to reduce peak RAM usage.
+        if self.cfg.normalization in {
+            NormType.MIN_MAX_PER_SAMPLE,
+            NormType.STD_PER_SAMPLE,
+            NormType.ROBUST_SCALE_PER_SAMPLE,
+        }:
+            windows = {}
+            norm_params = None
+        else:
+            windows = base
+            logger.info("Computing normalization parameters from windows")
+            norm_params = get_norm_params(
+                self.cfg, self.indices, self.window_metadata, windows
+            )
 
         prepare_windows = (
             prepare_windows_para if self.cfg.parallelize else prepare_windows_seq

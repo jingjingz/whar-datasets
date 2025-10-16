@@ -1,5 +1,5 @@
 from functools import partial
-from typing import Callable, Dict, List, Tuple, TypeAlias
+from typing import Callable, Dict, List, Tuple, TypeAlias, Optional
 import pandas as pd
 from whar_datasets.core.config import NormType, WHARConfig
 from whar_datasets.core.utils.loading import load_window
@@ -9,23 +9,22 @@ NormParams: TypeAlias = Tuple[Dict[str, float], Dict[str, float]]
 
 
 def get_normalize(
-    cfg: WHARConfig, norm_params: NormParams | None
+    cfg: WHARConfig, norm_params: Optional[NormParams]
 ) -> Callable[[pd.DataFrame], pd.DataFrame]:
-    match cfg.normalization:
-        case NormType.MIN_MAX_PER_SAMPLE:
-            normalize = partial(min_max, norm_params=None)
-        case NormType.STD_PER_SAMPLE:
-            normalize = partial(standardize, norm_params=None)
-        case NormType.ROBUST_SCALE_PER_SAMPLE:
-            normalize = partial(robust_scale, norm_params=None)
-        case NormType.MIN_MAX_GLOBALLY:
-            normalize = partial(min_max, norm_params=norm_params)
-        case NormType.STD_GLOBALLY:
-            normalize = partial(standardize, norm_params=norm_params)
-        case NormType.ROBUST_SCALE_GLOBALLY:
-            normalize = partial(robust_scale, norm_params=norm_params)
-        case _:
-            normalize = partial(load_window)
+    if cfg.normalization == NormType.MIN_MAX_PER_SAMPLE:
+        normalize = partial(min_max, norm_params=None)
+    elif cfg.normalization == NormType.STD_PER_SAMPLE:
+        normalize = partial(standardize, norm_params=None)
+    elif cfg.normalization == NormType.ROBUST_SCALE_PER_SAMPLE:
+        normalize = partial(robust_scale, norm_params=None)
+    elif cfg.normalization == NormType.MIN_MAX_GLOBALLY:
+        normalize = partial(min_max, norm_params=norm_params)
+    elif cfg.normalization == NormType.STD_GLOBALLY:
+        normalize = partial(standardize, norm_params=norm_params)
+    elif cfg.normalization == NormType.ROBUST_SCALE_GLOBALLY:
+        normalize = partial(robust_scale, norm_params=norm_params)
+    else:
+        normalize = partial(load_window)
     return normalize
 
 
@@ -52,15 +51,14 @@ def get_norm_params(
     )
 
     # get normalization params
-    match cfg.normalization:
-        case NormType.MIN_MAX_GLOBALLY:
-            return get_min_max_params(windows_df)
-        case NormType.STD_GLOBALLY:
-            return get_standardize_params(windows_df)
-        case NormType.ROBUST_SCALE_GLOBALLY:
-            return get_robust_scale_params(windows_df)
-        case _:
-            return None
+    if cfg.normalization == NormType.MIN_MAX_GLOBALLY:
+        return get_min_max_params(windows_df)
+    elif cfg.normalization == NormType.STD_GLOBALLY:
+        return get_standardize_params(windows_df)
+    elif cfg.normalization == NormType.ROBUST_SCALE_GLOBALLY:
+        return get_robust_scale_params(windows_df)
+    else:
+        return None
 
 
 def get_min_max_params(df: pd.DataFrame, exclude_columns: List[str] = []) -> NormParams:
@@ -110,7 +108,7 @@ def get_robust_scale_params(
 
 
 def min_max(
-    df: pd.DataFrame, norm_params: NormParams | None, exclude_columns: List[str] = []
+    df: pd.DataFrame, norm_params: Optional[NormParams], exclude_columns: List[str] = []
 ) -> pd.DataFrame:
     norm_params = (
         get_min_max_params(df, exclude_columns) if norm_params is None else norm_params
@@ -126,7 +124,7 @@ def min_max(
 
 
 def standardize(
-    df: pd.DataFrame, norm_params: NormParams | None, exclude_columns: List[str] = []
+    df: pd.DataFrame, norm_params: Optional[NormParams], exclude_columns: List[str] = []
 ) -> pd.DataFrame:
     norm_params = (
         get_standardize_params(df, exclude_columns)
@@ -144,7 +142,7 @@ def standardize(
 
 
 def robust_scale(
-    df: pd.DataFrame, norm_params: NormParams | None, exclude_columns: List[str] = []
+    df: pd.DataFrame, norm_params: Optional[NormParams], exclude_columns: List[str] = []
 ) -> pd.DataFrame:
     norm_params = (
         get_robust_scale_params(df, exclude_columns)

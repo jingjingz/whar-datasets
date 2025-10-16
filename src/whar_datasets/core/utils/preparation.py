@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Tuple, Optional
 import numpy as np
 import pandas as pd
 from tqdm import tqdm
@@ -15,7 +15,7 @@ from whar_datasets.core.utils.transform import get_transform
 
 def prepare_windows_seq(
     cfg: WHARConfig,
-    norm_params: NormParams | None,
+    norm_params: Optional[NormParams],
     window_metadata: pd.DataFrame,
     windows_dir: Path,
 ) -> Dict[str, List[np.ndarray]]:
@@ -42,7 +42,7 @@ def prepare_windows_seq(
 
 def prepare_windows_para(
     cfg: WHARConfig,
-    norm_params: NormParams | None,
+    norm_params: Optional[NormParams],
     window_metadata: pd.DataFrame,
     windows_dir: Path,
 ) -> Dict[str, List[np.ndarray]]:

@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Tuple, Optional
 
 import numpy as np
 import pandas as pd
@@ -16,7 +16,7 @@ class ProcessingPipeline:
     def __init__(self, steps: List[ProcessingStep]):
         self.steps = steps
 
-    def run(self, force_recompute: bool | List[bool] | None = None) -> Any:
+    def run(self, force_recompute: Optional[bool] | List[bool] | None = None) -> Any:
         if isinstance(force_recompute, list):
             assert len(self.steps) == len(force_recompute)
             for step, fr in zip(self.steps, force_recompute):
@@ -73,7 +73,7 @@ class PreProcessingPipeline(ProcessingPipeline):
         )
 
     def run(
-        self, force_recompute: bool | List[bool] | None = None
+        self, force_recompute: Optional[bool] | List[bool] | None = None
     ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         super().run(force_recompute)
 
@@ -110,8 +110,8 @@ class PostProcessingPipeline(ProcessingPipeline):
         super().__init__([self.featuring_step])
 
     def run(
-        self, force_recompute: bool | List[bool] | None = None
-    ) -> Dict[str, List[np.ndarray]] | None:
+        self, force_recompute: Optional[bool] | List[bool] | None = None
+    ) -> Optional[Dict[str, List[np.ndarray]]]:
         super().run(force_recompute)
         samples = self.featuring_step.load_results() if self.cfg.in_memory else None
         return samples

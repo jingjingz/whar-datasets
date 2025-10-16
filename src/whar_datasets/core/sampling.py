@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 from whar_datasets.core.config import WHARConfig
@@ -29,7 +29,7 @@ def get_sample(
     cfg: WHARConfig,
     samples_dir: Path,
     window_metadata: pd.DataFrame,
-    samples: Dict[str, List[np.ndarray]] | None,
+    samples: Optional[Dict[str, List[np.ndarray]]],
 ) -> List[np.ndarray]:
     # get window_id
     window_id = window_metadata.at[index, "window_id"]

@@ -1,5 +1,5 @@
 import random
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 import numpy as np
 from torch import Tensor
 import torch
@@ -16,7 +16,7 @@ class TorchAdapter(Dataset[Tuple[Tensor, ...]]):
     def __init__(
         self,
         cfg: WHARConfig,
-        force_recompute: bool | List[bool] | None = False,
+    force_recompute: Optional[bool] | List[bool] | None = False,
     ):
         super().__init__()
 
@@ -37,8 +37,8 @@ class TorchAdapter(Dataset[Tuple[Tensor, ...]]):
     def get_dataloaders(
         self,
         batch_size: int,
-        scv_group_index: int | None = None,
-        force_recompute: bool | List[bool] | None = False,
+    scv_group_index: Optional[int] = None,
+    force_recompute: Optional[bool] | List[bool] | None = False,
     ) -> Tuple[DataLoader, DataLoader, DataLoader]:
         # compute splitting
         self.train_indices, self.val_indices, self.test_indices = (

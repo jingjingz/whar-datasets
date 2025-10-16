@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 import numpy as np
 import pandas as pd
 from scipy.signal import spectrogram  # type: ignore
@@ -9,8 +9,8 @@ from whar_datasets.core.utils.logging import logger
 def generate_spectrograms(
     windows: List[pd.DataFrame],
     sampling_freq: int,
-    window_size: int | None,
-    overlap: int | None,
+    window_size: Optional[int],
+    overlap: Optional[int],
     mode: str,
 ) -> List[np.ndarray]:
     logger.info("Generating spectrograms")

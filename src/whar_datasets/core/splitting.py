@@ -1,6 +1,6 @@
 import math
 import random
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 
 import pandas as pd
 from whar_datasets.core.config import WHARConfig
@@ -67,7 +67,7 @@ def get_split_train_val_test(
     cfg: WHARConfig,
     session_metadata: pd.DataFrame,
     window_metadata: pd.DataFrame,
-    subj_cross_val_group_index: int | None = None,
+    subj_cross_val_group_index: Optional[int] = None,
 ) -> Tuple[List[int], List[int], List[int]]:
     # if no split group is specified, use given split
     if subj_cross_val_group_index is None:
